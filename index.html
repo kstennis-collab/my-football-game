@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Madden Mini</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0b6623;
+      color: white;
+      text-align: center;
+    }
+    button {
+      font-size: 18px;
+      margin: 10px;
+      padding: 10px 20px;
+    }
+    #field {
+      margin: 20px auto;
+      width: 300px;
+      background: #1e7f3b;
+      padding: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🏈 Madden Mini 🏈</h1>
+
+<div id="field">
+  <p id="status">Click a play to start</p>
+  <p id="score">You 0 - CPU 0</p>
+  <p id="ball">Ball on 25</p>
+</div>
+
+<button onclick="play('run')">Run</button>
+<button onclick="play('short')">Short Pass</button>
+<button onclick="play('deep')">Deep Pass</button>
+
+<script>
+let yardline = 25;
+let down = 1;
+let toGo = 10;
+let userScore = 0;
+let cpuScore = 0;
+
+function play(type) {
+  let yards = 0;
+
+  if (type === "run") yards = rand(-2, 7);
+  if (type === "short") yards = rand(-4, 12);
+  if (type === "deep") {
+    if (Math.random() < 0.3) {
+      yards = rand(15, 40);
+    } else if (Math.random() < 0.5) {
+      document.getElementById("status").innerText = "INTERCEPTION!";
+      cpuTurn();
+      resetDrive();
+      return;
+    } else {
+      yards = rand(-10, 5);
+    }
+  }
+
+  yardline += yards;
+  toGo -= yards;
+
+  document.getElementById("status").innerText =
+    `Play gains ${yards} yards | Down ${down} & ${toGo}`;
+
+  if (yardline >= 100) {
+    userScore += 7;
+    document.getElementById("status").innerText = "TOUCHDOWN!!! 🏈";
+    resetDrive();
+    updateScore();
+    return;
+  }
+
+  if (toGo <= 0) {
+    down = 1;
+    toGo = 10;
+  } else {
+    down++;
+  }
+
+  if (down > 4) {
+    if (yardline >= 65) {
+      userScore += 3;
+      document.getElementById("status").innerText = "FIELD GOAL GOOD!";
+    } else {
+      document.getElementById("status").innerText = "PUNT.";
+    }
+    resetDrive();
+    cpuTurn();
+  }
+
+  updateScore();
+}
+
+function cpuTurn() {
+  let r = Math.random();
+  if (r < 0.4) cpuScore += 7;
+  else if (r < 0.6) cpuScore += 3;
+  updateScore();
+}
+
+function resetDrive() {
+  yardline = 25;
+  down = 1;
+  toGo = 10;
+  document.getElementById("ball").innerText = "Ball on 25";
+}
+
+function updateScore() {
+  document.getElementById("score").innerText =
+    `You ${userScore} - CPU ${cpuScore}`;
+  document.getElementById("ball").innerText =
+    `Ball on ${yardline}`;
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+</script>
+
+</body>
+</html>
